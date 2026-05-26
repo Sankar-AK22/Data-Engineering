@@ -1,0 +1,140 @@
+# Day 02: Database, SQL & Matplotlib Visualization
+
+Welcome to the repository for **Day 02: Databases, SQL, and Matplotlib**. This directory contains scripts that demonstrate how to perform end-to-end data engineering work—from copying and ingesting a CSV dataset into a local SQLite database, writing standard SQL queries to extract multi-dimensional analytical views, to using Matplotlib to create an executive-level visual dashboard.
+
+---
+
+## 📂 Directory Contents
+
+* **[db_setup.py](file:///c:/Users/perum/Favorites/Downloads/Data%20Engineering/Data%20Engineering/Phase_01_Data_Engineering/Day_02_Database_SQL_Visualization/db_setup.py)**: Python script to copy the source CSV dataset locally and ingest it into a structured SQLite database.
+* **[Mini_projects.py](file:///c:/Users/perum/Favorites/Downloads/Data%20Engineering/Data%20Engineering/Phase_01_Data_Engineering/Day_02_Database_SQL_Visualization/Mini_projects.py)**: The main project script that queries the SQLite database for the 4-panel data and renders a premium dashboard.
+* **[practice_questions.py](file:///c:/Users/perum/Favorites/Downloads/Data%20Engineering/Data%20Engineering/Phase_01_Data_Engineering/Day_02_Database_SQL_Visualization/practice_questions.py)**: Interactive solutions script that executes SQL queries and displays answers for all five practice questions.
+* **`student_performance.csv`**: The local, self-contained student performance dataset.
+* **`student_performance.db`**: The generated local SQLite database.
+* **`student_dashboard.png`**: The generated 4-panel premium visual dashboard.
+* **`programming_avg_by_dept.png`**: The modified vertical bar chart showing average programming score instead of math score.
+
+---
+
+## 🚀 How to Run the Scripts
+
+Ensure you have `pandas` and `matplotlib` installed:
+```bash
+pip install pandas matplotlib
+```
+
+### 1. Set Up the Database
+Run this first to copy the source CSV from the Downloads folder and load it into a local SQLite database:
+```bash
+python db_setup.py
+```
+
+### 2. Generate the Visual Dashboard
+Run the mini-project script to query the database and render the dashboard:
+```bash
+python Mini_projects.py
+```
+
+### 3. Review the Practice Questions
+Run the practice questions script to output SQL results and generate the standalone modified chart:
+```bash
+python practice_questions.py
+```
+
+---
+
+## 📊 Mini Project Dashboards
+
+Below are the premium visual visualizations designed using a unified **"Nordic Dark" palette** (custom charcoal/navy background, custom pastel teal/sapphire/lavender bars, exploded donut slices, and clear annotations).
+
+### 🖥️ Executive Student Performance Dashboard
+Contains a 2x2 grid representing key student metrics extracted using SQL queries:
+1. **Avg Math by Department** (Top-Left Bar Chart)
+2. **Student Count by Department** (Top-Right Donut Chart)
+3. **Top 8 Students by Total Score** (Bottom-Left Horizontal Bar Chart)
+4. **Gender-wise Average Attendance** (Bottom-Right Bar Chart)
+
+![Executive Student Performance Dashboard](student_dashboard.png)
+
+---
+
+## 📝 Practice Questions Solutions
+
+### ❓ Question 1
+**Write a SQL query to find the average programming score for female students only.**
+
+* **SQL Query:**
+  ```sql
+  SELECT AVG(programming_score) AS avg_prog_female 
+  FROM students 
+  WHERE gender = 'Female';
+  ```
+* **Answer:** `70.20`
+
+---
+
+### ❓ Question 2
+**What is the difference between WHERE and HAVING? Write one example of each using the students table.**
+
+* **The Difference:**
+  * **`WHERE`**: Filters individual rows *before* any grouping (`GROUP BY`) takes place. It operates on the database's raw table rows. Aggregate functions (like `SUM()`, `AVG()`, `COUNT()`) are **not** allowed in `WHERE`.
+  * **`HAVING`**: Filters grouped summary rows *after* the `GROUP BY` clause is applied. It is specifically designed to filter groups based on conditions involving aggregate functions.
+
+* **Examples:**
+  * **`WHERE` Example (Fetch students in Electronics):**
+    ```sql
+    SELECT student_id, name, department, math_score 
+    FROM students 
+    WHERE department = 'Electronics';
+    ```
+  * **`HAVING` Example (Fetch departments with average math score > 75):**
+    ```sql
+    SELECT department, AVG(math_score) AS avg_math
+    FROM students
+    GROUP BY department
+    HAVING AVG(math_score) > 75;
+    ```
+
+---
+
+### ❓ Question 3
+**Write a SQL query to find all departments where the average attendance is above 85%.**
+
+* **SQL Query:**
+  ```sql
+  SELECT department, AVG(attendance_percentage) AS avg_attendance
+  FROM students
+  GROUP BY department
+  HAVING AVG(attendance_percentage) > 85
+  ORDER BY avg_attendance DESC;
+  ```
+* **Answer:**
+  * **Computer Science**: `90.69%`
+  *(All other departments have an average attendance below 85%)*
+
+---
+
+### ❓ Question 4
+**What does `pd.read_sql_query()` return? What two arguments does it require?**
+
+* **Returns:**
+  * A Pandas **DataFrame** containing the tabular results generated by the SQL query.
+* **Required Arguments:**
+  1. **`sql`**: The SQL query string to be executed (or a SQLAlchemy selectable).
+  2. **`con`**: The database connection object (e.g., a `sqlite3.Connection` or SQLAlchemy connection engine).
+
+---
+
+### ❓ Question 5
+**Modify Chart 1 (bar chart) to show average PROGRAMMING scores instead of math scores.**
+
+* **SQL Query for Modified Data:**
+  ```sql
+  SELECT department, AVG(programming_score) AS avg_programming
+  FROM students
+  GROUP BY department
+  ORDER BY avg_programming DESC;
+  ```
+* **Answer Graph:** The modified bar chart below shows the average programming scores across departments (with Computer Science leading at `89.23`):
+
+![Average Programming Score by Department](programming_avg_by_dept.png)
